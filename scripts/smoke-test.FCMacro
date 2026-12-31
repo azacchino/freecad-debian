@@ -18,6 +18,7 @@ try:
     Gui.activateWorkbench("PartDesignWorkbench")
     Gui.updateGui()
     assert coin.SoDB.getVersion()
+    App.closeDocument(doc.Name)
     (Path.home() / "gui.ok").write_text(str(App.Version()))
     QtCore.QTimer.singleShot(100, QtWidgets.QApplication.instance().quit)
 except Exception:

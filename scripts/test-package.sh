@@ -7,9 +7,9 @@ apt-get install -y --no-install-recommends /output/*.deb xvfb xauth desktop-file
 desktop-file-validate /usr/share/applications/freecad-debian12.desktop
 mkdir -p /tmp/freecad-test
 export HOME=/tmp/freecad-test QTWEBENGINE_DISABLE_SANDBOX=1 LIBGL_ALWAYS_SOFTWARE=1
-freecadcmd-debian12 /recipe/scripts/smoke-test.py
+timeout 5m freecadcmd-debian12 /recipe/scripts/smoke-test.py
 test -f /tmp/freecad-test/cmd.ok
-xvfb-run -a freecad-debian12 /recipe/scripts/smoke-test.FCMacro
+timeout 5m xvfb-run -a freecad-debian12 /recipe/scripts/smoke-test.FCMacro
 test -f /tmp/freecad-test/gui.ok
 # Check upgrades are owned by dpkg and can be removed cleanly.
 dpkg-query -W freecad-debian12
