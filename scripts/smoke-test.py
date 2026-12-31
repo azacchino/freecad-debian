@@ -22,4 +22,3 @@ doc = App.openDocument(str(path))
 assert abs(doc.getObject("Box").Shape.Volume - 6000) < 1e-8
 App.closeDocument(doc.Name)
 (Path.home() / "cmd.ok").write_text(str(App.Version()))
-

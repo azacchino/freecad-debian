@@ -70,7 +70,7 @@ procesos para limitar el consumo de RAM.
 ./scripts/build-local.sh 26.3 1
 ```
 
-Los archivos quedan en `dist/`. `.work/` conserva las fuentes, el entorno de
+Los archivos quedan en `dist/<tag>-<revision>/`. `.work/` conserva las fuentes, el entorno de
 compilación y ccache para las siguientes ejecuciones.
 
 ## Automatización
@@ -86,8 +86,9 @@ compilación y ccache para las siguientes ejecuciones.
 - Para reconstruir una versión publicada, incrementar `revision` al ejecutar
   manualmente el workflow. Una publicación existente no se recompila a diario.
 
-GitHub puede suspender los workflows programados de repositorios públicos sin
-actividad durante 60 días; se reactivan desde Actions. Una versión futura puede
+[GitHub suspende los workflows programados de repositorios públicos sin
+actividad durante 60 días](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows);
+se reactivan desde Actions. Una versión futura puede
 necesitar cambios en la receta o en su lock. En ese caso fallará la compilación
 y habrá que adaptar la receta antes de publicar un nuevo paquete.
 

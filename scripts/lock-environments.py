@@ -11,7 +11,7 @@ av blinker calculix defusedxml docutils fmt freetype gmsh graphviz harfbuzz hdf5
 ifcopenshell lark lxml matplotlib nine numpy occt opencamlib openssl pandas ply
 pycollada pyside6 python pyyaml requests scipy six smesh sympy typing-extensions
 vtk xerces-c xlutils yaml-cpp zlib zstd libspnav qt6-main qt6-wayland cpptrace
-libboost libboost-python
+libboost libboost-python pcl
 """.split()
 
 
@@ -69,4 +69,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

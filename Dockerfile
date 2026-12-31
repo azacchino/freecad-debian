@@ -15,4 +15,3 @@ RUN python3 -m venv /pack-tools && /pack-tools/bin/pip install --no-cache-dir co
 COPY scripts /recipe/scripts
 WORKDIR /work
 ENTRYPOINT ["/recipe/scripts/build.sh"]
-

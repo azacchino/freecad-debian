@@ -39,4 +39,3 @@ complete = existing and not existing["draft"] and {expected, "SHA256SUMS"}.issub
 with open(os.environ["GITHUB_OUTPUT"], "a") as output:
     output.write(f"tag={tag}\nrevision={revision}\nrelease_tag={release_tag}\nbuild={'false' if complete else 'true'}\n")
 print(f"FreeCAD {tag}, revision {revision}: {'already published' if complete else 'build required'}")
-

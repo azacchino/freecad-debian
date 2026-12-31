@@ -59,4 +59,3 @@ dpkg-deb --root-owner-group -Zxz -z3 --build "$stage" "$out/freecad-debian12_${v
 # Check the actual .deb in a second, clean Debian container before publishing.
 dpkg-deb --info "$out/"*.deb
 (cd "$out" && sha256sum ./*.deb ./*source.tar.xz ./*-explicit.txt ./source-commit.txt ./submodules.txt > SHA256SUMS)
-

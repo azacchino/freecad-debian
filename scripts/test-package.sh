@@ -16,4 +16,3 @@ dpkg-query -W freecad-debian12
 apt-get remove -y freecad-debian12
 test ! -e /usr/bin/freecad-debian12
 test ! -e /opt/freecad-debian12/bin/FreeCAD
-
