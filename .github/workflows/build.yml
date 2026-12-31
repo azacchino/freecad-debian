@@ -63,6 +63,8 @@ jobs:
           sudo rm -rf /usr/local/lib/android /opt/ghc
           mkdir -p .work dist
           docker build -t freecad-builder .
+          docker run --rm --entrypoint python3 -v "$PWD:/recipe:ro" \
+            freecad-builder -m unittest discover -s /recipe/tests -v
           docker run --rm --name freecad-build \
             -v "$PWD/.work:/work" -v "$PWD/dist:/output" \
             freecad-builder "$FREECAD_TAG" "$PACKAGING_REVISION"

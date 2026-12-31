@@ -30,7 +30,7 @@ run cmake --preset conda-linux-release -S "$src" -B "$build" \
     -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_CXX_FLAGS_RELEASE='-O2 -DNDEBUG' -DCMAKE_C_FLAGS_RELEASE='-O2 -DNDEBUG' \
     -DFREECAD_WARN_ERROR=OFF -DFREECAD_USE_PCH=OFF \
-    -DRELATIVE_RPATH=ON -DINSTALL_PREFER_SYMLINKS=OFF
+    -DRELATIVE_RPATH=ON -DINSTALL_PREFER_SYMLINKS=OFF -DINSTALL_TO_SITEPACKAGES=OFF
 # Limit memory consumption on both local machines and GitHub's public runners.
 jobs=${BUILD_JOBS:-$(nproc)}
 (( jobs > 4 )) && jobs=4
