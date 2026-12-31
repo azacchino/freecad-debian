@@ -1,0 +1,26 @@
+import os
+import traceback
+from pathlib import Path
+
+try:
+    import FreeCAD as App
+    import FreeCADGui as Gui
+    import Part
+    from PySide6 import QtCore, QtWidgets
+    from pivy import coin
+
+    doc = App.newDocument("GuiPackageTest")
+    obj = doc.addObject("Part::Feature", "Box")
+    obj.Shape = Part.makeBox(10, 20, 30)
+    doc.recompute()
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+    Gui.activateWorkbench("PartDesignWorkbench")
+    Gui.updateGui()
+    assert coin.SoDB.getVersion()
+    (Path.home() / "gui.ok").write_text(str(App.Version()))
+    QtCore.QTimer.singleShot(100, QtWidgets.QApplication.instance().quit)
+except Exception:
+    traceback.print_exc()
+    os._exit(1)
+

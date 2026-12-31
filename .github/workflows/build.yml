@@ -1,0 +1,110 @@
+name: FreeCAD Debian 12
+run-name: FreeCAD Debian 12 (${{ inputs.tag || 'latest stable' }})
+on:
+  push:
+    branches: [main]
+    paths: ['Dockerfile', 'scripts/**', '.github/workflows/build.yml']
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Stable upstream tag (empty = latest)'
+        type: string
+        default: ''
+      revision:
+        description: 'Packaging revision (increment to rebuild a published version)'
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+concurrency:
+  group: freecad-debian12
+  cancel-in-progress: false
+
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      revision: ${{ steps.release.outputs.revision }}
+      release_tag: ${{ steps.release.outputs.release_tag }}
+      build: ${{ steps.release.outputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+          PACKAGING_REVISION: ${{ inputs.revision || '1' }}
+        run: python3 scripts/select-release.py
+
+  build:
+    needs: select
+    if: needs.select.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    env:
+      FREECAD_TAG: ${{ needs.select.outputs.tag }}
+      PACKAGING_REVISION: ${{ needs.select.outputs.revision }}
+      RELEASE_TAG: ${{ needs.select.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build in Debian 12
+        run: |
+          # Unused SDKs on the disposable runner; leave room for the CAD toolchain.
+          sudo rm -rf /usr/local/lib/android /opt/ghc
+          mkdir -p .work dist
+          docker build -t freecad-builder .
+          docker run --rm --name freecad-build \
+            -v "$PWD/.work:/work" -v "$PWD/dist:/output" \
+            freecad-builder "$FREECAD_TAG" "$PACKAGING_REVISION"
+      - name: Install, test CLI and GUI, then uninstall in clean Debian 12
+        timeout-minutes: 15
+        run: |
+          docker run --rm \
+            -e EXPECTED_TAG="$FREECAD_TAG" \
+            -v "$PWD/dist:/output:ro" -v "$PWD:/recipe:ro" \
+            debian:12-slim bash /recipe/scripts/test-package.sh
+      - name: Keep logs and manifests, including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: freecad-${{ needs.select.outputs.tag }}-build-logs
+          path: |
+            dist/*.log
+            dist/*.txt
+            dist/SHA256SUMS
+          retention-days: 30
+      - name: Publish tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/release-notes.md <<EOF
+          Unofficial FreeCAD **$FREECAD_TAG** package for **Debian 12 amd64**.
+          Compiled from https://github.com/FreeCAD/FreeCAD/releases/tag/$FREECAD_TAG
+          with the dependency versions locked by upstream. Isolated runtime in /opt/freecad-debian12.
+
+          Install: download the .deb and run \`sudo apt install ./freecad-debian12_${FREECAD_TAG}-${PACKAGING_REVISION}_amd64.deb\`.
+          Launch: \`freecad-debian12\` or **FreeCAD (Debian 12)** from the application menu.
+
+          Verified: clean Debian 12 install, geometric model save/reopen, Qt GUI, Part Design, and uninstall.
+          SHA256SUMS and exact dependency manifests are attached.
+          EOF
+          # Keep incomplete uploads in a draft, so scheduled checks will retry them.
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --draft --title "FreeCAD $FREECAD_TAG · Debian 12 · r$PACKAGING_REVISION" \
+              --notes-file /tmp/release-notes.md
+          fi
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            dist/*.deb dist/*source.tar.xz dist/SHA256SUMS dist/*-explicit.txt dist/source-commit.txt dist/submodules.txt
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest \
+            --notes-file /tmp/release-notes.md
