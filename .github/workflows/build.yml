@@ -26,6 +26,8 @@ concurrency:
 jobs:
   select:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       revision: ${{ steps.release.outputs.revision }}
@@ -41,6 +43,12 @@ jobs:
           REQUESTED_TAG: ${{ inputs.tag }}
           PACKAGING_REVISION: ${{ inputs.revision || '1' }}
         run: python3 scripts/select-release.py
+      - name: Record monthly upstream check to keep the schedule active
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FREECAD_TAG: ${{ steps.release.outputs.tag }}
+        run: python3 scripts/keep-active.py
 
   build:
     needs: select

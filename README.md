@@ -87,8 +87,11 @@ compilación y ccache para las siguientes ejecuciones.
   manualmente el workflow. Una publicación existente no se recompila a diario.
 
 [GitHub suspende los workflows programados de repositorios públicos sin
-actividad durante 60 días](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows);
-se reactivan desde Actions. Una versión futura puede
+actividad durante 60 días](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
+Para mantener la consulta activa entre versiones, la Action registra una vez
+por mes la versión consultada en `upstream-check.json`, mediante un commit
+automático. Usa el `GITHUB_TOKEN` del repositorio; no requiere secretos personales.
+Una versión futura puede
 necesitar cambios en la receta o en su lock. En ese caso fallará la compilación
 y habrá que adaptar la receta antes de publicar un nuevo paquete.
 
