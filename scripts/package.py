@@ -37,9 +37,8 @@ export PYTHONNOUSERSITE=1
 unset PYTHONPATH
 export PATH="$prefix/bin:$PATH"
 export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export QT_PLUGIN_PATH="$prefix/plugins"
-export QT_QPA_PLATFORM_PLUGIN_PATH="$prefix/plugins/platforms"
-export QTWEBENGINEPROCESS_PATH="$prefix/libexec/QtWebEngineProcess"
+export QT_PLUGIN_PATH="$prefix/lib/qt6/plugins"
+export QT_QPA_PLATFORM_PLUGIN_PATH="$prefix/lib/qt6/plugins/platforms"
 export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 export XCURSOR_PATH="${XCURSOR_PATH:-$HOME/.local/share/icons:$HOME/.icons:/usr/share/icons:/usr/share/pixmaps}:$prefix/share/icons"
 exec "$prefix/bin/EXECUTABLE" "$@"
